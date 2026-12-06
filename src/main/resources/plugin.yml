@@ -3,6 +3,7 @@ version: '1.0.0'
 main: ru.example.plaugins.Plaugins
 api-version: '1.21'
 commands:
-  hello:
-    description: Тестовая команда плагина Plaugins
-    usage: /hello
+  danw:
+    description: Создание динамических команд телепортации
+    usage: /danw create <name> <x> <z> <y>
+    permission: plaugins.danw
