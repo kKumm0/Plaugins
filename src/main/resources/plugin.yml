@@ -4,6 +4,6 @@ main: ru.example.plaugins.Plaugins
 api-version: '1.21'
 commands:
   danw:
-    description: Создание динамических команд телепортации
-    usage: /danw create <name> <x> <y> <z>
+    description: Управление случайными точками телепортации
+    usage: /danw <create|delete|name> ...
     permission: plaugins.danw
