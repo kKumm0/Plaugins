@@ -5,5 +5,5 @@ api-version: '1.21'
 commands:
   danw:
     description: Создание динамических команд телепортации
-    usage: /danw create <name> <x> <z> <y>
+    usage: /danw create <name> <x> <y> <z>
     permission: plaugins.danw

@@ -20,9 +20,12 @@ public class Plaugins extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
+        // Создаем папку плагина, если её нет, без требования встроенного config.yml
+        if (!getDataFolder().exists()) {
+            getDataFolder().mkdirs();
+        }
         loadSavedCommands();
-        getLogger().info("Плагин Plaugins включен! Загружены динамические команды.");
+        getLogger().info("Плагин Plaugins успешно включен!");
     }
 
     private void loadSavedCommands() {
@@ -54,21 +57,22 @@ public class Plaugins extends JavaPlugin {
         }
 
         if (args.length != 5 || !args[0].equalsIgnoreCase("create")) {
-            player.sendMessage(Component.text("Использование: /danw create <name> <x> <z> <y>", NamedTextColor.RED));
+            player.sendMessage(Component.text("Использование: /danw create <name> <x> <y> <z>", NamedTextColor.RED));
             return true;
         }
 
-        String warpName = args[1];
+        // Берем любое введенное имя команды без слеша
+        String warpName = args[1].replace("/", "");
 
         try {
             Location playerLoc = player.getLocation();
             double x = parseCoordinate(args[2], playerLoc.getX());
-            double z = parseCoordinate(args[3], playerLoc.getZ());
-            double y = parseCoordinate(args[4], playerLoc.getY());
+            double y = parseCoordinate(args[3], playerLoc.getY());
+            double z = parseCoordinate(args[4], playerLoc.getZ());
 
             Location targetLoc = new Location(player.getWorld(), x, y, z, playerLoc.getYaw(), playerLoc.getPitch());
 
-            // Сохраняем в config.yml
+            // Сохраняем в plugins/Plaugins/config.yml
             String path = "warps." + warpName;
             getConfig().set(path + ".world", targetLoc.getWorld().getName());
             getConfig().set(path + ".x", x);
@@ -82,11 +86,11 @@ public class Plaugins extends JavaPlugin {
             registerDynamicCommand(warpName, targetLoc);
 
             player.sendMessage(Component.text(
-                    String.format("Команда /%s создана! Точка: X=%.1f, Z=%.1f, Y=%.1f", warpName, x, z, y),
+                    String.format("Команда /%s создана! Координаты: X=%.1f, Y=%.1f, Z=%.1f", warpName, x, y, z),
                     NamedTextColor.GREEN
             ));
         } catch (NumberFormatException e) {
-            player.sendMessage(Component.text("Ошибка! Координаты должны быть числами или символом ~", NamedTextColor.RED));
+            player.sendMessage(Component.text("Ошибка! Координаты [x] [y] [z] должны быть числами или ~", NamedTextColor.RED));
         }
 
         return true;
@@ -113,7 +117,7 @@ public class Plaugins extends JavaPlugin {
                     return true;
                 }
                 player.teleport(location);
-                player.sendMessage(Component.text("Вы телепортированы на точку " + name + "!", NamedTextColor.AQUA));
+                player.sendMessage(Component.text("Вы телепортированы на /" + name + "!", NamedTextColor.AQUA));
                 return true;
             }
         };
@@ -122,7 +126,7 @@ public class Plaugins extends JavaPlugin {
         dynamicCmd.setUsage("/" + name);
         commandMap.register("plaugins", dynamicCmd);
 
-        // Обновляем список команд у игроков онлайн для автодополнения (Tab)
+        // Обновляем список команд у всех игроков онлайн, чтобы новая команда сразу появилась в автодополнении
         Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
@@ -130,8 +134,10 @@ public class Plaugins extends JavaPlugin {
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (command.getName().equalsIgnoreCase("danw")) {
             if (args.length == 1) return List.of("create");
-            if (args.length == 2) return List.of("Test");
-            if (args.length >= 3 && args.length <= 5) return List.of("~");
+            if (args.length == 2) return List.of("[name]");
+            if (args.length == 3) return List.of("[x]", "~");
+            if (args.length == 4) return List.of("[y]", "~");
+            if (args.length == 5) return List.of("[z]", "~");
         }
         return List.of();
     }
