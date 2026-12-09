@@ -25,4 +25,11 @@ public class Plaugins extends JavaPlugin {
 
         getLogger().info("Плагин Plaugins (v" + getPluginMeta().getVersion() + ") успешно включен!");
     }
+
+    @Override
+    public void onDisable() {
+        if (warpManager != null) {
+            warpManager.cancelAllTeleports();
+        }
+    }
 }

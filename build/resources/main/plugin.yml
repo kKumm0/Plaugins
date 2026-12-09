@@ -1,5 +1,5 @@
 name: Plaugins
-version: '1.0.2'
+version: '1.0.3'
 main: ru.example.plaugins.Plaugins
 api-version: '1.21'
 commands:
@@ -7,3 +7,10 @@ commands:
     description: Управление случайными точками телепортации
     usage: /danw <create|delete|name> ...
     permission: plaugins.danw
+permissions:
+  plaugins.danw:
+    description: Доступ к созданию и удалению точек /danw
+    default: op
+  plaugins.tpuse:
+    description: Разрешает телепортироваться через созданные команды /[name]
+    default: op
